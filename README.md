@@ -185,10 +185,9 @@ The behavior of some of the views had to be modified to address functionalities 
         ```bash
         python src/manage.py createsuperuser
         ```
+    10. (Optional step) Set up the database. [Django database setup example](https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postgres-nginx-and-gunicorn-on-ubuntu-16-04).
 
-1. (Optional step) Set up the database. [Django database setup example](https://www.digitalocean.com/community/tutorials/how-to-set-up-django-with-postgres-nginx-and-gunicorn-on-ubuntu-16-04).
-
-Congratulations =) !!! The App should be running in [localhost:8000](http://localhost:8000)
+Congratulations = !!! The App should be running in [localhost:8000](http://localhost:8000)
 
 > [!NOTE]
 > To create Truck vinyls with Truck logos in them, first create the __Category__ Truck Sign,

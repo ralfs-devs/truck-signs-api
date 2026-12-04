@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   check-for-open-pr:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Check if current branch has an open PR
