@@ -1,5 +1,4 @@
 *.env*
-!example.env
 *_bak*
 *_back*
 *.backup
