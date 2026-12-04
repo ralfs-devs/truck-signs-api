@@ -1,0 +1,16 @@
+*.env*
+!example.env
+*_bak*
+*_back*
+*.backup
+*.log*
+*.md*
+*db.sqlite3*
+*.venv/
+__pycache__/
+*.py[cod]
+mediafiles/
+staticfiles/
+.git/
+docs/
+src/screenshots/
