@@ -15,12 +15,11 @@ echo "Postgresql migrations finished"
 
 python manage.py collectstatic --noinput
 
-SUPERUSER_COUNT=$(python manage.py shell -c "from django.contrib.auth import get_user_model; print(get_user_model().objects.filter(username=\"${DJANGO_SUPERUSER_USERNAME}\").count())")
-if [ "${SUPERUSER_COUNT}" = "0" ]; then
-  python manage.py createsuperuser --noinput
-  echo "Superuser created"
-else
+if DJANGO_SETTINGS_MODULE=tsa_app.settings python -c "import os, sys; import django; django.setup(); from django.contrib.auth import get_user_model; sys.exit(0 if get_user_model().objects.filter(username=os.environ['DJANGO_ADMIN_USER']).exists() else 1)"; then
   echo "Superuser already exists"
+else
+  DJANGO_SUPERUSER_USERNAME="${DJANGO_ADMIN_USER}" DJANGO_SUPERUSER_EMAIL="${DJANGO_ADMIN_EMAIL}" DJANGO_SUPERUSER_PASSWORD="${DJANGO_ADMIN_PASSWORD}" python manage.py createsuperuser --noinput
+  echo "Superuser created"
 fi
 
 exec gunicorn tsa_app.wsgi:application --bind 0.0.0.0:8000
