@@ -16,7 +16,6 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s - %(filename)s:%(funcName)s:%(lineno)d",  # noqa E501
     datefmt="%Y-%m-%d_%H-%M-%S",
 )
-logger.setLevel(level="INFO")
 
 # path: truck-signs-api/src = root of project tsa_app
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -31,30 +30,12 @@ if not has_env_vars_configuration:
 
 # read configuration from environment, set secure defaults where possible
 # adjust django settings depending on environment configuration
-LOG_LEVEL = os.getenv("LOG_LEVEL", "ERROR")
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+logger.setLevel(level=LOG_LEVEL)
+MODE = os.environ.get("MODE", "prod")
+DEBUG = MODE == "dev" and os.environ.get("DEBUG_ENABLED", "False") == "True"
 
-MODE = os.getenv("MODE")
-DEBUG = os.getenv("DEBUG_ENABLED", "False") == "True"
-
-if DEBUG is True and MODE != "":
-    logger.info("could not detect MODE variable, setting to 'dev'")
-    MODE = "dev"
-elif not MODE or MODE == "":
-    logger.info("could not detect MODE variable, setting to 'prod'")
-    MODE = "prod"
-
-if MODE == "prod":
-    logger.info("running in production mode, ensure 'DEBUG' is disabled")
-    DEBUG = False
-    logger.setLevel(level=LOG_LEVEL)
-else:
-    # dev mode
-    logger.info("running in development mode, enabling 'DEBUG'")
-    DEBUG = True
-    LOG_LEVEL = "DEBUG"
-    logger.setLevel(level=LOG_LEVEL)
-
-SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-change-me-in-production")
+SECRET_KEY = os.environ["SECRET_KEY"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -105,23 +86,20 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "tsa_app.wsgi.application"
 
-db_engine = "django.db.backends.sqlite3" if MODE != "prod" else "django.db.backends.postgresql"  # noqa E501
-
-pg_config = {
-    "ENGINE": db_engine,
-    "NAME": os.getenv("DB_NAME", "trucksigns_db"),
-    "USER": os.getenv("DB_USER", "trucksigns_user"),
-    "PASSWORD": os.getenv("DB_PASSWORD", "supertrucksignsuser!"),
-    "HOST": os.getenv("DB_HOST", "localhost"),
-    "PORT": os.getenv("DB_PORT", "5432"),
-}
-
-sqlite_config = {
-    "ENGINE": db_engine,
-    "NAME": BASE_DIR / "db.sqlite3",
-}
-
-db_config = sqlite_config if MODE != "prod" else pg_config
+if MODE == "prod":
+    db_config = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ["DB_NAME"],
+        "USER": os.environ["DB_USER"],
+        "PASSWORD": os.environ["DB_PASSWORD"],
+        "HOST": os.environ.get("DB_HOST", "db"),
+        "PORT": os.environ.get("DB_PORT", "5432"),
+    }
+else:
+    db_config = {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
+    }
 
 DATABASES = {"default": db_config}
 
@@ -143,7 +121,6 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
-USE_L10N = True
 USE_TZ = False
 
 STATIC_URL = "/static/"
@@ -182,22 +159,3 @@ CLOUDINARY_STORAGE = {
 # Only use Cloudinary in production if configured
 if os.getenv("CLOUD_NAME", ""):
     DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
-
-# Debugging output of settings
-if MODE != "prod" or DEBUG is True:
-    logger.debug("dumping settings for debugging/development purposes:")
-    print("")
-    print(f"[{"---" * 20} \t\tSTART SETTINGS DEBUG INFO \t{"---" * 20}]")
-    print("")
-    print(f"[ROOT BASE DIR]: \t\t{ROOT_BASE_DIR}")
-    print(f"[BASE DIR]: \t\t\t{BASE_DIR}")
-    print(f"[TEMPLATE DIR]: \t\t{TEMPLATES_DIR}")
-    print(f"[MODE]: \t\t\t{MODE}")
-    print(f"[DEBUG MODE ENABLED]: \t\t{DEBUG}")
-    print(f"[ALLOWED HOSTS]: \t\t{ALLOWED_HOSTS}")
-    print("[DB CONFIG]:")
-    for key, value in DATABASES["default"].items():
-        print(f"  {key}: \t\t\t{value}")
-    print("")
-    print(f"[{"---" * 20} \t\tEND SETTINGS DEBUG INFO \t{"---" * 20}]")
-    print("")
