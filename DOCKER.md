@@ -1,11 +1,11 @@
-# Docker &amp; Deployment
+# Docker & Deployment
 
 This guide contains all steps to run Truck Signs API as Docker containers.
 For a quick start option see: [Quickstart with Docker Compose](./README.md#docker)
 
 ## Table of Contents
 
-- [Docker &amp; Deployment](#docker--deployment)
+- [Docker & Deployment](#docker--deployment)
   - [Prerequisites](#prerequisites)
   - [Building the Image Manually](#building-the-image-manually)
   - [Running without Compose](#running-without-compose)
@@ -57,13 +57,18 @@ docker volume create postgres_data
 docker volume create media_data
 ```
 
-4.Start the PostgreSQL container:
+4.Load the env file into your shell and start the PostgreSQL container.
+The official PostgreSQL image expects `POSTGRES_*` variables, so the `DB_*`
+values from `.env` are mapped explicitly (same mapping as in `docker-compose.yml`):
 
 ```bash
+set -a; source .env; set +a
+
 docker run -d --name tsa-db \
   --network tsa-network \
-  --env-file .env \
-  -e POSTGRES_USER -e POSTGRES_DB \
+  -e POSTGRES_USER="$DB_USER" \
+  -e POSTGRES_DB="$DB_NAME" \
+  -e POSTGRES_PASSWORD="$DB_PASSWORD" \
   -v postgres_data:/var/lib/postgresql \
   --health-cmd "pg_isready" \
   --restart unless-stopped \
@@ -82,7 +87,8 @@ docker run -d --name tsa-backend \
   truck-signs-api-backend
 ```
 
-The backend is now reachable at [localhost:8020/admin](http://localhost:8020/admin/).
+> [!INFO]
+> The backend is now reachable at [localhost:8020/admin](http://localhost:8020/admin/).
 
 ## Volumes
 
@@ -111,19 +117,53 @@ for port 8020 are set up once by the administrator.
 
 2.Clone or update the repository as the deploy user:
 
+2.Clone or update the repository as the deploy user
+(until the PR is merged, use the feature branch):
+
 ```bash
 git clone git@github.com:ralfs-devs/truck-signs-api.git
 cd truck-signs-api
-# on updates: git pull instead of clone
+git checkout fix/docker-setup
 ```
 
-3.Copy the env file template and fill in the values,
-including `ALLOWED_HOSTS` with the VM IP address:
+> [!TIP]
+> If you want to update an existing Repository on your vm replace 'git clone'
+> with 'git pull'
+
+3.Copy the env file template:
 
 ```bash
 cp example.env .env
+```
+
+Edit .env
+
+```bash
 nano .env
 ```
+
+Uncomment at least the Lines concerning these Keys
+and fill it with values according to your needs:
+
+| Key                  | Value                                                                           |
+|----------------------|---------------------------------------------------------------------------------|
+| MODE                 | prod (strongly recommended for production use)                                  |
+| DEBUG_ENABLED        | False (strongly recommended for production use)                                 |
+| LOG_LEVEL            | INFO                                                                            |
+| SECRET_KEY           | `<choose a strong Django secret key>`                                           |
+| ALLOWED_HOSTS        | localhost,127.0.0.1,`<your_vm_ip>`                                              |
+| DB_NAME              | `<choose a database name>`                                                      |
+| DB_USER              | `<choose a db username>`                                                        |
+| DB_PASSWORD          | `<choose a strong db password>`                                                 |
+| DB_HOST              | db                                                                              |
+| DB_PORT              | 5432  (this port is for internal use only, and will not be exposed to public)   |
+
+Optional: to create the superuser at container startup, also uncomment and
+fill in the `DJANGO_ADMIN_USER`, `DJANGO_ADMIN_EMAIL` and
+`DJANGO_ADMIN_PASSWORD` keys
+The entrypoint maps them to the native
+`DJANGO_SUPERUSER_*` variables and creates the account idempotently
+(existing accounts are detected, no duplicates).
 
 > [!WARNING]
 > Never commit the `.env` file, real values, IP addresses or usernames
