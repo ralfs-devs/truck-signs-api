@@ -49,6 +49,19 @@ cp example.env .env
 nano .env
 ```
 
+Uncomment at least the Lines concerning these Keys
+and fill it with values according to your needs:
+
+| Key                  | Value                                                                           |
+|----------------------|---------------------------------------------------------------------------------|
+| MODE                 | prod (strongly recommended for production use)                                  |
+| SECRET_KEY           | `<choose a strong Django secret key>`                                           |
+| ALLOWED_HOSTS        | localhost,127.0.0.1,`<your_vm_ip>`                                              |
+| DB_NAME              | `<choose a database name>`                                                      |
+| DB_USER              | `<choose a db username>`                                                        |
+| DB_PASSWORD          | `<choose a strong db password>`                                                 |
+| DB_HOST              | db                                                                              |
+
 3.Create network and volumes:
 
 ```bash
@@ -64,7 +77,7 @@ values from `.env` are mapped explicitly (same mapping as in `docker-compose.yml
 ```bash
 set -a; source .env; set +a
 
-docker run -d --name tsa-db \
+docker run -d --name db \
   --network tsa-network \
   -e POSTGRES_USER="$DB_USER" \
   -e POSTGRES_DB="$DB_NAME" \
@@ -78,7 +91,7 @@ docker run -d --name tsa-db \
 5.Start the backend container:
 
 ```bash
-docker run -d --name tsa-backend \
+docker run -d --name backend \
   --network tsa-network \
   --env-file .env \
   -p 8020:8000 \
@@ -88,7 +101,10 @@ docker run -d --name tsa-backend \
 ```
 
 > [!INFO]
-> The backend is now reachable at [localhost:8020/admin](http://localhost:8020/admin/).
+> The backend is now reachable at
+> [http://localhost:8020/admin/](http://localhost:8020/admin/) (inside the VM)
+> or
+> `http://<your_vm_ip>:8020/admin/` (from outside).
 
 ## Volumes
 
@@ -96,8 +112,8 @@ Two named volumes persist data across container restarts:
 
 |Volume          | Mount point                         | Purpose                      |
 |----------------|-------------------------------------|------------------------------|
-|`postgres_data` | `/var/lib/postgresql` (tsa-db)      | PostgreSQL data directory    |
-|`media_data`    | `/app/src/mediafiles` (tsa-backend) | Uploaded customer media files|
+|`postgres_data` | `/var/lib/postgresql` (db)          | PostgreSQL data directory    |
+|`media_data`    | `/app/src/mediafiles` (backend)     | Uploaded customer media files|
 
 > [!Note]
 > PostgreSQL 18 changed its data directory from `/var/lib/postgresql/data`
@@ -115,8 +131,6 @@ Manual deployment on a remote VM via SSH (no CD pipeline by design).
 1.Prepare the VM: user, Docker group membership and firewall rule
 for port 8020 are set up once by the administrator.
 
-2.Clone or update the repository as the deploy user:
-
 2.Clone or update the repository as the deploy user
 (until the PR is merged, use the feature branch):
 
@@ -127,18 +141,13 @@ git checkout fix/docker-setup
 ```
 
 > [!TIP]
-> If you want to update an existing Repository on your vm replace 'git clone'
-> with 'git pull'
+> If you want to update an existing repository on your VM, replace `git clone`
+> with `git pull`.
 
-3.Copy the env file template:
+3.Copy the env file template and fill in your values:
 
 ```bash
 cp example.env .env
-```
-
-Edit .env
-
-```bash
 nano .env
 ```
 
@@ -148,20 +157,16 @@ and fill it with values according to your needs:
 | Key                  | Value                                                                           |
 |----------------------|---------------------------------------------------------------------------------|
 | MODE                 | prod (strongly recommended for production use)                                  |
-| DEBUG_ENABLED        | False (strongly recommended for production use)                                 |
-| LOG_LEVEL            | INFO                                                                            |
 | SECRET_KEY           | `<choose a strong Django secret key>`                                           |
 | ALLOWED_HOSTS        | localhost,127.0.0.1,`<your_vm_ip>`                                              |
 | DB_NAME              | `<choose a database name>`                                                      |
 | DB_USER              | `<choose a db username>`                                                        |
 | DB_PASSWORD          | `<choose a strong db password>`                                                 |
 | DB_HOST              | db                                                                              |
-| DB_PORT              | 5432  (this port is for internal use only, and will not be exposed to public)   |
 
 Optional: to create the superuser at container startup, also uncomment and
 fill in the `DJANGO_ADMIN_USER`, `DJANGO_ADMIN_EMAIL` and
-`DJANGO_ADMIN_PASSWORD` keys
-The entrypoint maps them to the native
+`DJANGO_ADMIN_PASSWORD` keys. The entrypoint maps them to the native
 `DJANGO_SUPERUSER_*` variables and creates the account idempotently
 (existing accounts are detected, no duplicates).
 
@@ -169,14 +174,48 @@ The entrypoint maps them to the native
 > Never commit the `.env` file, real values, IP addresses or usernames
 > to the repository.
 
-4.Build and start the stack:
+4.Build the image and create network and volumes:
 
 ```bash
-docker compose up -d --build
+docker build -t truck-signs-api-backend .
+
+docker network create tsa-network
+docker volume create postgres_data
+docker volume create media_data
 ```
 
-5.Verify the deployment:
+5.Load the env file into your shell and start the PostgreSQL container.
+The official PostgreSQL image expects `POSTGRES_*` variables, so the `DB_*`
+values from `.env` are mapped explicitly:
 
-- Backend reachable at `http://<vm-ip>:8020/admin`
-- Data persists across `docker compose down` / `up` (volumes survive)
-- Containers restart automatically after host reboot or crash (`restart: unless-stopped`)
+```bash
+set -a; source .env; set +a
+
+docker run -d --name db \
+  --network tsa-network \
+  -e POSTGRES_USER="$DB_USER" \
+  -e POSTGRES_DB="$DB_NAME" \
+  -e POSTGRES_PASSWORD="$DB_PASSWORD" \
+  -v postgres_data:/var/lib/postgresql \
+  --health-cmd "pg_isready" \
+  --restart unless-stopped \
+  postgres:18.7-alpine
+```
+
+6.Start the backend container:
+
+```bash
+docker run -d --name backend \
+  --network tsa-network \
+  --env-file .env \
+  -p 8020:8000 \
+  -v media_data:/app/src/mediafiles \
+  --restart unless-stopped \
+  truck-signs-api-backend
+```
+
+7.Verify the deployment:
+
+- Backend reachable at `http://<your_vm_ip>:8020/admin`
+- Data persists across container restarts (named volumes)
+- Containers restart automatically after host reboot or crash (`--restart unless-stopped`)

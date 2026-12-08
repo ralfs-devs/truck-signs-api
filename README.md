@@ -102,8 +102,6 @@ python src/manage.py runserver
 
 ## Docker (Containerization)
 
-## Docker
-
 The application can also be run fully containerized.
 All Docker commands require a local clone of this repository:
 
@@ -121,9 +119,11 @@ Quickstart with Docker Compose:
 cp example.env .env
 ```
 
-2.Build the image and start the Stack
+2.Build the image and start the Stack:
 
+```bash
 docker compose up -d --build
+```
 
 ## Usage
 
