@@ -2,7 +2,7 @@
 services:
   db:
     image: postgres:18.7-alpine
-    container_name: tsa_db
+    container_name: db
     env_file: .env
     environment:
       POSTGRES_USER: ${DB_USER}
@@ -24,7 +24,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: tsa_backend
+    container_name: backend
     env_file: .env
     restart: unless-stopped
     networks:
@@ -39,8 +39,11 @@ services:
 
 volumes:
   postgres_data:
+    name: postgres_data
   media_data:
+    name: media_data
 
 networks:
   tsa-network:
+    name: tsa-network
     driver: bridge
