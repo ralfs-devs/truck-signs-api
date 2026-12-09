@@ -5,10 +5,15 @@ that sells pre-designed vinyl signs with customizable lettering lines for trucks
 It exposes product catalog, ordering, and customer-design upload endpoints via Django REST Framework
 and ships with the Django admin panel for managing catalog data and media files.
 
+> [!NOTE]
+> Additional documentation:
+> [Testing & Quality Assurance](docs/testing.md)
+> [Admin Panel Screenshots](docs/admin_screens.md)
+> [Docker and Deployment](docs/docker.md)
+
 ## Table of Contents
 
 - [Truck Signs API](#truck-signs-api)
-  - [Table of Contents](#table-of-contents)
   - [Prerequisites](#prerequisites)
   - [Quickstart on local Machine](#quickstart-on-local-machine)
   - [Docker (Containerization)](#docker-containerization)
@@ -16,9 +21,7 @@ and ships with the Django admin panel for managing catalog data and media files.
     - [Settings](#settings)
     - [Models](#models)
     - [Brief Explanation of the Views](#brief-explanation-of-the-views)
-  - [Screenshots of the Django Backend Admin Panel](#screenshots-of-the-django-backend-admin-panel)
-    - [Mobile View](#mobile-view)
-    - [Desktop View](#desktop-view)
+  - [Continuous Integration](#continuous-integration)
 
 ## Prerequisites
 
@@ -125,6 +128,10 @@ cp example.env .env
 docker compose up -d --build
 ```
 
+> [!INFO]
+> For containerized deployment to a VM with or without Compose
+> see [Docker & Deployment](docs/docker.md)
+
 ## Usage
 
 ### Settings
@@ -159,20 +166,36 @@ Most of the views are CBV imported from _rest_framework.generics_, and they allo
 
 The behavior of some of the views had to be modified to address functionalities such as creation of order and payment, as in this case, for example, both functionalities are implemented in the same view, and so a _GenericAPIView_ was the view from which it inherits. Another example of this is the _UploadCustomerImage_ View that takes the vinyl template uploaded by the clients and creates a new product based on it.
 
-## Screenshots of the Django Backend Admin Panel
+## Continuous Integration
 
-### Mobile View
+The repository contains three GitHub Actions workflows (`.github/workflows/`),
+all pinned to fixed action versions and running on `ubuntu-24.04`.
 
-![alt text](./src/screenshots/Admin_Panel_View_Mobile.png)
+### Lint and Test Python Code Base
 
-![alt text](./src/screenshots/Admin_Panel_View_Mobile_2.png)
+Runs on every push or pull request to `main` that touches Python files
+or `requirements.txt`.
 
-![alt text](./src/screenshots/Admin_Panel_View_Mobile_3.png)
+- __lint job:__ sets up Python 3.12.16 and runs `flake8`, `black --check`
+  and `isort --check-only` to enforce code style and formatting.
+- __test job:__ runs after a successful lint job with `MODE=dev` and a
+  dedicated CI `SECRET_KEY` (no real credentials involved) and executes
+  the Django test suite via `python manage.py test` from the `src`
+  directory. The tests run against SQLite, so no database service is
+  required.
 
-### Desktop View
+### Build Application
 
-![alt text](./src/screenshots/Admin_Panel_View.png)
+Triggered by pushing a tag or manually via `workflow_dispatch`. Builds
+the Docker image with Buildx/QEMU and pushes it to the GitHub Container
+Registry (`ghcr.io/<owner>/<repo>:latest` plus a tag matching the pushed
+tag name). Authentication uses the built-in `GITHUB_TOKEN`.
 
-![alt text](./src/screenshots/Admin_Panel_View_2.png)
+### Check open PR for feature branch
 
-![alt text](./src/screenshots/Admin_Panel_View_3.png)
+Runs on every push to a non-main branch and on newly opened pull
+requests. Fails if the pushed branch does not have an open pull request,
+enforcing the PR-first workflow.
+
+For detailed information on linters, formatters and local test execution
+see [testing.md](docs/testing.md).

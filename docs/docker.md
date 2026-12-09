@@ -1,7 +1,17 @@
 # Docker & Deployment
 
 This guide contains all steps to run Truck Signs API as Docker containers.
-For a quick start option see: [Quickstart with Docker Compose](./README.md#docker)
+Pick ONE of the two ways described in this guide and stick to it:
+
+- [Running without Compose](#running-without-compose) — plain `docker run`
+- [VM Deployment](#vm-deployment) — same approach, tailored for a remote VM
+
+> [!WARNING]
+> Both ways use identical container names (`db`, `backend`), volumes and network.
+> Do NOT mix them on the same machine: starting the second stack will fail with
+> name collisions (container/network/volume already in use).
+
+For a quick start option see: [Quickstart with Docker Compose](../README.md#docker-containerization)
 
 ## Table of Contents
 
@@ -9,6 +19,7 @@ For a quick start option see: [Quickstart with Docker Compose](./README.md#docke
   - [Prerequisites](#prerequisites)
   - [Building the Image Manually](#building-the-image-manually)
   - [Running without Compose](#running-without-compose)
+  - [Managing the Running Stack](#managing-the-running-stack)
   - [Volumes](#volumes)
   - [VM Deployment](#vm-deployment)
 
@@ -49,20 +60,33 @@ cp example.env .env
 nano .env
 ```
 
-Uncomment at least the Lines concerning these Keys
+Uncomment at least the lines for these keys
 and fill it with values according to your needs:
 
-| Key                  | Value                                                                           |
-|----------------------|---------------------------------------------------------------------------------|
-| MODE                 | prod (strongly recommended for production use)                                  |
-| SECRET_KEY           | `<choose a strong Django secret key>`                                           |
-| ALLOWED_HOSTS        | localhost,127.0.0.1,`<your_vm_ip>`                                              |
-| DB_NAME              | `<choose a database name>`                                                      |
-| DB_USER              | `<choose a db username>`                                                        |
-| DB_PASSWORD          | `<choose a strong db password>`                                                 |
-| DB_HOST              | db                                                                              |
+| Key                   | Value                                               |
+|-----------------------|-----------------------------------------------------|
+| MODE                  |  prod (strongly recommended for production use)     |
+| SECRET_KEY            | `<choose a strong Django secret key>`               |
+| ALLOWED_HOSTS         |  localhost,127.0.0.1,`<your_vm_ip>`                 |
+| DB_NAME               | `<choose a database name>`                          |
+| DB_USER               | `<choose a db username>`                            |
+| DB_PASSWORD           | `<choose a strong db password>`                     |
+| DB_HOST               |  db                                                 |
+| DJANGO_ADMIN_USER     | `<choose a Django username>`                        |
+| DJANGO_ADMIN_EMAIL    | `<choose a Django email address>`                   |
+| DJANGO_ADMIN_PASSWORD | `<choose a Django password>`                        |
 
-3.Create network and volumes:
+> [!IMPORTANT]
+> These environment variables are mandatory and the entrypoint will abort on failure.
+> The backend container will not stay up if any of them is missing.
+
+-------------------------------------------------------------------
+
+> [!WARNING]
+> Never commit the `.env` file, real values, IP addresses or usernames
+> to the repository.
+
+3.Create the network and volumes:
 
 ```bash
 docker network create tsa-network
@@ -106,6 +130,24 @@ docker run -d --name backend \
 > or
 > `http://<your_vm_ip>:8020/admin/` (from outside).
 
+## Managing the Running Stack
+
+Stop both containers:
+
+```bash
+docker stop db backend
+```
+
+Restart both containers:
+
+```bash
+docker start db backend
+```
+
+> [!Note]
+> Volumes persist across stopping, restarting and removing containers,
+> so no data is lost.
+
 ## Volumes
 
 Two named volumes persist data across container restarts:
@@ -131,13 +173,11 @@ Manual deployment on a remote VM via SSH (no CD pipeline by design).
 1.Prepare the VM: user, Docker group membership and firewall rule
 for port 8020 are set up once by the administrator.
 
-2.Clone or update the repository as the deploy user
-(until the PR is merged, use the feature branch):
+2.Clone or update the repository as the deploy user:
 
 ```bash
 git clone git@github.com:ralfs-devs/truck-signs-api.git
 cd truck-signs-api
-git checkout fix/docker-setup
 ```
 
 > [!TIP]
@@ -151,30 +191,33 @@ cp example.env .env
 nano .env
 ```
 
-Uncomment at least the Lines concerning these Keys
+Uncomment at least the lines for these keys
 and fill it with values according to your needs:
 
-| Key                  | Value                                                                           |
-|----------------------|---------------------------------------------------------------------------------|
-| MODE                 | prod (strongly recommended for production use)                                  |
-| SECRET_KEY           | `<choose a strong Django secret key>`                                           |
-| ALLOWED_HOSTS        | localhost,127.0.0.1,`<your_vm_ip>`                                              |
-| DB_NAME              | `<choose a database name>`                                                      |
-| DB_USER              | `<choose a db username>`                                                        |
-| DB_PASSWORD          | `<choose a strong db password>`                                                 |
-| DB_HOST              | db                                                                              |
+| Key                   | Value                                               |
+|-----------------------|-----------------------------------------------------|
+| MODE                  |  prod (strongly recommended for production use)     |
+| SECRET_KEY            | `<choose a strong Django secret key>`               |
+| ALLOWED_HOSTS         |  localhost,127.0.0.1,`<your_vm_ip>`                 |
+| DB_NAME               | `<choose a database name>`                          |
+| DB_USER               | `<choose a db username>`                            |
+| DB_PASSWORD           | `<choose a strong db password>`                     |
+| DB_HOST               |  db                                                 |
+| DJANGO_ADMIN_USER     | `<choose a Django username>`                        |
+| DJANGO_ADMIN_EMAIL    | `<choose a Django email address>`                   |
+| DJANGO_ADMIN_PASSWORD | `<choose a Django password>`                        |
 
-Optional: to create the superuser at container startup, also uncomment and
-fill in the `DJANGO_ADMIN_USER`, `DJANGO_ADMIN_EMAIL` and
-`DJANGO_ADMIN_PASSWORD` keys. The entrypoint maps them to the native
-`DJANGO_SUPERUSER_*` variables and creates the account idempotently
-(existing accounts are detected, no duplicates).
+> [!IMPORTANT]
+> These environment variables are mandatory and the entrypoint will abort on failure.
+> The backend container will not stay up if any of them is missing.
+
+-------------------------------------------------------------------
 
 > [!WARNING]
 > Never commit the `.env` file, real values, IP addresses or usernames
 > to the repository.
 
-4.Build the image and create network and volumes:
+4.Build the image and create the network and volumes:
 
 ```bash
 docker build -t truck-signs-api-backend .
