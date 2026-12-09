@@ -79,6 +79,8 @@ and fill it with values according to your needs:
 > [!IMPORTANT]
 > These environment variables are mandatory and the entrypoint will abort on failure.
 > The backend container will not stay up if any of them is missing.
+> Superuser values are applied on first container start only — later changes
+> in `.env` are ignored; rotate credentials via Django admin instead.
 
 -------------------------------------------------------------------
 
@@ -210,6 +212,8 @@ and fill it with values according to your needs:
 > [!IMPORTANT]
 > These environment variables are mandatory and the entrypoint will abort on failure.
 > The backend container will not stay up if any of them is missing.
+> Superuser values are applied on first container start only — later changes
+> in `.env` are ignored; rotate credentials via Django admin instead.
 
 -------------------------------------------------------------------
 
