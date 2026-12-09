@@ -7,15 +7,16 @@ and ships with the Django admin panel for managing catalog data and media files.
 
 > [!NOTE]
 > Additional documentation:
-> [Testing & Quality Assurance](docs/testing.md)
-> [Admin Panel Screenshots](docs/admin_screens.md)
-> [Docker and Deployment](docs/docker.md)
+>
+> - [Testing & Quality Assurance](docs/testing.md)
+> - [Admin Panel Screenshots](docs/admin_screens.md)
+> - [Docker and Deployment](docs/docker.md)
 
 ## Table of Contents
 
 - [Truck Signs API](#truck-signs-api)
   - [Prerequisites](#prerequisites)
-  - [Quickstart on local Machine](#quickstart-on-local-machine)
+  - [Quickstart on local machine](#quickstart-on-local-machine)
   - [Docker (Containerization)](#docker-containerization)
   - [Usage](#usage)
     - [Settings](#settings)
@@ -31,78 +32,78 @@ and ships with the Django admin panel for managing catalog data and media files.
 
 ## Quickstart on local machine
 
-1.Clone the repo:
+1. Clone the repo:
 
-```bash
-git clone git@github.com:ralfs-devs/truck-signs-api.git
-cd truck-signs-api
-```
+   ```bash
+   git clone git@github.com:ralfs-devs/truck-signs-api.git
+   cd truck-signs-api
+   ```
 
-2.Copy the content of the example.env file into a .env file:
+2. Copy the content of the example.env file into a .env file:
 
-```bash
-cp example.env .env
-```
+   ```bash
+   cp example.env .env
+   ```
 
-and adjust it to your needs:
+   and adjust it to your needs:
 
-```bash
-nano .env
-```
+   ```bash
+   nano .env
+   ```
 
-> [!TIP]
-> For local development uncomment MODE=dev and DEBUG_ENABLED=True in .env.
+   > [!NOTE]
+   > For local development uncomment MODE=dev and DEBUG_ENABLED=True in .env.
 
-3.Create virtual environment:
+3. Create virtual environment:
 
-```bash
-python -m venv .venv
-```
+   ```bash
+   python -m venv .venv
+   ```
 
-4.Activate the virtual environment:
+4. Activate the virtual environment:
 
-Unix-like OS (Linux / macOS):
+   Unix-like OS (Linux / macOS):
 
-```bash
-source .venv/bin/activate
-```
+   ```bash
+   source .venv/bin/activate
+   ```
 
-Windows (Git Bash):
+   Windows (Git Bash):
 
-```bash
-source .venv/Scripts/activate
-```
+   ```bash
+   source .venv/Scripts/activate
+   ```
 
-Windows (PowerShell):
+   Windows (PowerShell):
 
-```powershell
-. .venv\Scripts\Activate.ps1
-```
+   ```powershell
+   . .venv\Scripts\Activate.ps1
+   ```
 
-5.Install requirements:
+5. Install requirements:
 
-```bash
-pip install -r requirements.txt
-```
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-6.Migrate database:
+6. Migrate database:
 
-```bash
-python src/manage.py makemigrations
-python src/manage.py migrate
-```
+   ```bash
+   python src/manage.py makemigrations
+   python src/manage.py migrate
+   ```
 
-7.Collect static files:
+7. Collect static files:
 
-```bash
-python src/manage.py collectstatic
-```
+   ```bash
+   python src/manage.py collectstatic
+   ```
 
-8.Start the Python Development Server:
+8. Start the Python Development Server:
 
-```bash
-python src/manage.py runserver
-```
+   ```bash
+   python src/manage.py runserver
+   ```
 
 ## Docker (Containerization)
 
@@ -116,22 +117,22 @@ cd truck-signs-api
 
 Quickstart with Docker Compose:
 
-1.Copy `example.env` to `.env` and fill in the required values
- (never commit real values):
+1. Copy `example.env` to `.env` and fill in the required values
+   (never commit real values):
 
-```bash
-cp example.env .env
-```
+   ```bash
+   cp example.env .env
+   ```
 
-2.Build the image and start the Stack:
+2. Build the image and start the Stack:
 
-```bash
-docker compose up -d --build
-```
+   ```bash
+   docker compose up -d --build
+   ```
 
-> [!INFO]
-> For containerized deployment to a VM with or without Compose
-> see [Docker & Deployment](docs/docker.md)
+   > [!NOTE]
+   > For detailed deployment instructions using Compose
+   > see: [Docker & Deployment](docs/docker.md#deployment-with-compose)
 
 ## Usage
 
@@ -186,7 +187,7 @@ docker run -d --name backend \
 > Replace `<postgres_host>` and provide all mandatory variables via .env
 > (placeholders only, never real credentials).
 > The full guide including the database container and VM deployment is
-> documented in [Docker & Deployment](docs/docker.md).
+> documented in [Docker & Deployment](docs/docker.md#running-without-compose).
 
 ## Continuous Integration
 
