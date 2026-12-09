@@ -100,5 +100,3 @@ Bevor Du dein Projekt einreichst, solltest du die folgenden Dinge sicherstellen 
 - [*] Nach einem Neustart des Setups, sind die konfigurierten Daten noch vorhanden und werden nicht gelöscht oder überschrieben
 - [*] Die Container werden neu gestartet, sobald ein Fehler passiert, der zum Terminieren des Containers führt.
 - [*] Es gibt keinen doppelten Startbefehl für `gunicorn`
-
-####

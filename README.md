@@ -21,6 +21,7 @@ and ships with the Django admin panel for managing catalog data and media files.
     - [Settings](#settings)
     - [Models](#models)
     - [Brief Explanation of the Views](#brief-explanation-of-the-views)
+    - [Deploy a Single Container without Compose](#deploy-a-single-container-without-compose)
   - [Continuous Integration](#continuous-integration)
 
 ## Prerequisites
@@ -165,6 +166,27 @@ Most of the models do what can be inferred from their name. The following dots a
 Most of the views are CBV imported from _rest_framework.generics_, and they allow the backend api to do the basic CRUD operations expected, and so they inherit from the _ListAPIView_, _CreateAPIView_, _RetrieveAPIView_, ..., and so on.
 
 The behavior of some of the views had to be modified to address functionalities such as creation of order and payment, as in this case, for example, both functionalities are implemented in the same view, and so a _GenericAPIView_ was the view from which it inherits. Another example of this is the _UploadCustomerImage_ View that takes the vinyl template uploaded by the clients and creates a new product based on it.
+
+### Deploy a Single Container without Compose
+
+For setups without Docker Compose the backend can also be run as a standalone
+container. This requires an external PostgreSQL instance reachable at `DB_HOST`:
+
+```bash
+docker build -t truck-signs-api-backend .
+
+docker run -d --name backend \
+  -p 8020:8000 \
+  --env-file .env \
+  -e DB_HOST=<postgres_host> \
+  truck-signs-api-backend
+```
+
+> [!NOTE]
+> Replace `<postgres_host>` and provide all mandatory variables via .env
+> (placeholders only, never real credentials).
+> The full guide including the database container and VM deployment is
+> documented in [Docker & Deployment](docs/docker.md).
 
 ## Continuous Integration
 
