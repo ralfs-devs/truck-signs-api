@@ -12,7 +12,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . /app
 
-RUN chown -R appuser:appuser /app && chmod +x /app/entrypoint.sh
+RUN chown -R appuser:appuser /app && chmod +x /app/entrypoint.sh && mkdir -p /app/src/mediafiles \
+&& chown appuser:appuser /app/src/mediafiles
 
 WORKDIR /app/src
 
