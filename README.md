@@ -8,9 +8,9 @@ and ships with the Django admin panel for managing catalog data and media files.
 > [!NOTE]
 > Additional documentation:
 >
+> - [Docker and Deployment](docs/docker.md#docker--deployment)
 > - [Testing & Quality Assurance](docs/testing.md)
 > - [Admin Panel Screenshots](docs/admin_screens.md)
-> - [Docker and Deployment](docs/docker.md)
 
 ## Table of Contents
 
