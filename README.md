@@ -127,12 +127,9 @@ Quickstart with Docker Compose:
 2. Build the image and start the Stack:
 
    ```bash
-   docker compose up -d --build
-   ```
+   docker build -t truck-signs-api-backend .
 
-   > [!NOTE]
-   > For detailed deployment instructions using Compose
-   > see: [Docker & Deployment](docs/docker.md#deployment-with-compose)
+   docker compose up -d
 
 ## Usage
 

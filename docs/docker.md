@@ -35,7 +35,9 @@ For a quick start option see:
 
 ## Building the Image Manually
 
-Docker Compose builds the image implicitly. To build it explicitly:
+The image must be built manually before starting the stack;
+Docker Compose only orchestrates the containers and references the image by name.
+To build it:
 
 ```bash
 docker build -t truck-signs-api-backend .
@@ -225,11 +227,12 @@ Manual deployment on a remote VM via SSH (no CD pipeline by design).
    > Never commit the `.env` file, real values, IP addresses or usernames
    > to the repository.
 
-4. Build and start the stack:
+4. Build the image and start the stack:
 
    ```bash
-   docker compose up -d --build
-   ```
+   docker build -t truck-signs-api-backend .
+
+   docker compose up -d
 
 5. Verify the deployment:
 
