@@ -1,33 +1,65 @@
-# Testing Documentation
+# Testing & Quality Assurance
 
-This project has various quality assurance mechanisms setup which are described in this document.
+This document describes the quality assurance mechanisms of the Truck Signs API:
+local linting and formatting tools, the Django test suite, and how they are wired
+into the CI pipelines (see [README](../README.md#continuous-integration) for the
+workflow overview).
 
-## Linter Setup
+## Local Tooling
+
+All commands below are run from the project root. The Python source code lives
+in the `src` directory.
 
 ### Code-Style Checker
 
-For code style checks we use `flake8` linter for python. Its configuration uses defaults from PEP8 standard and deviates where necessary, e.g. `max-line-width`.
+For code style checks the project uses `flake8`. The configuration follows the
+PEP 8 defaults with project-specific deviations (e.g. line length).
 
-Run `flake8 <PYTHON_CODE_SOURCE_PATH>` to run the code-style checks for the project.
+```bash
+flake8 src
+```
 
 ### Import Order
 
-To keep imports sorted in a consistent manner without manual overhead we implement `isort` as an
-automation routine to keep imports sorted consistently throughout the project.
+Imports are kept sorted consistently via `isort`. In CI it runs in check-only
+mode; locally you can let it apply fixes:
 
-Run `isort --check-only <PYTHON_CODE_SOURCE_PATH>` to check your import orders in the source code.
+```bash
+isort --check-only src   # check (used in CI)
+isort src                # apply fixes
+```
 
 ### Formatter
 
-We use `black` as formatter for python source code.
+The project uses `black` as code formatter. In CI it runs in check-only mode;
+locally you can let it reformat the code base:
 
-Run `black --check .` to run the formatter in a check-only mode (which is used in CI).
-In order to apply auto-fixable fixes you can provide an option to the black command.
+```bash
+black --check .          # check (used in CI)
+black .                  # apply formatting
+```
+
+## Django Test Suite
+
+The tests are executed with the built-in Django test runner from the `src`
+directory, using the development settings (SQLite, no external database):
+
+```bash
+cd src
+MODE=dev python manage.py test
+```
+
+In CI the test job additionally sets a dedicated `SECRET_KEY` that contains no
+real credentials. It runs only after the lint job has passed.
 
 ## CI Pipeline
 
-This repository contains ci workflows in the `.github/workflows` directory for:
+The CI workflows live in `.github/workflows/` and are described in the
+[README](../README.md#continuous-integration). In short:
 
-- [testing](../.github/workflows/test.yaml) which executes
-  - a linting job
-  - the django tests
+- __Lint and Test Python Code Base:__ runs `flake8`, `black --check` and
+  `isort --check-only`, followed by the Django test suite.
+- __Build Application:__ builds and pushes the Docker image on tag pushes or
+  manual dispatch.
+- __Check open PR for feature branch:__ enforces the PR-first workflow for
+  non-main branches.
